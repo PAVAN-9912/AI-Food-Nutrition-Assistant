@@ -1,85 +1,46 @@
-def get_meal_plan(goal):
+from utils.gemini_client import ask_gemini
+
+
+def meal_agent(state):
     """
-    Returns a meal plan based on the user's fitness goal.
+    Meal Agent:
+    Reads the user's health information from the shared state,
+    generates an AI meal plan,
+    and stores it back into the state.
     """
 
-    meal_plans = {
+    prompt = f"""
+You are an expert nutritionist.
 
-        "Weight Loss": {
+Create a healthy one-day meal plan.
 
-            "Breakfast": [
-                "Oats with Milk",
-                "Boiled Eggs",
-                "Apple"
-            ],
+User Details:
+Age: {state["age"]}
+Gender: {state["gender"]}
+Weight: {state["weight"]} kg
+Height: {state["height"]} cm
+Daily Calories: {state["calories"]}
+Goal: {state["goal"]}
+Diet Preference: {state["diet"]}
+Preferred Cuisine: {state["cuisine"]}
+Food Allergy: {state["allergy"]}
 
-            "Lunch": [
-                "Brown Rice",
-                "Dal",
-                "Vegetable Salad"
-            ],
+Requirements:
+1. Respect the calorie target.
+2. Follow the user's goal.
+3. Follow the diet preference.
+4. Avoid allergy foods.
+5. Prefer the selected cuisine.
+6. Include:
+   - Breakfast
+   - Lunch
+   - Snack
+   - Dinner
+7. Mention approximate calories for each meal.
 
-            "Snack": [
-                "Green Tea",
-                "Almonds"
-            ],
+Return the response in Markdown format.
+"""
 
-            "Dinner": [
-                "Grilled Paneer",
-                "Vegetables"
-            ]
-        },
+    state["meal_plan"] = ask_gemini(prompt)
 
-        "Maintain Weight": {
-
-            "Breakfast": [
-                "Idli",
-                "Sambar",
-                "Banana"
-            ],
-
-            "Lunch": [
-                "Rice",
-                "Dal",
-                "Vegetable Curry"
-            ],
-
-            "Snack": [
-                "Fruit Bowl"
-            ],
-
-            "Dinner": [
-                "Chapati",
-                "Paneer Curry"
-            ]
-        },
-
-        "Weight Gain": {
-
-            "Breakfast": [
-                "Peanut Butter Sandwich",
-                "Milk",
-                "Banana"
-            ],
-
-            "Lunch": [
-                "Rice",
-                "Chicken/Paneer",
-                "Dal"
-            ],
-
-            "Snack": [
-                "Dry Fruits",
-                "Banana Shake"
-            ],
-
-            "Dinner": [
-                "Chapati",
-                "Eggs/Paneer",
-                "Rice"
-            ]
-        }
-
-    }
-
-    return meal_plans.get(goal)
+    return state

@@ -1,21 +1,139 @@
 import streamlit as st
-from utils.gemini_client import ask_gemini
+import utils.calculator as calculator
+from agents.meal_agent import generate_meal_plan
 
+# --------------------------------
+# Page Configuration
+# --------------------------------
 st.set_page_config(
-    page_title="Gemini Test",
-    page_icon="🤖"
+    page_title="AI Food & Nutrition Assistant",
+    page_icon="🥗",
+    layout="wide"
 )
 
-st.title("🤖 Gemini API Test")
+st.title("🥗 AI Food & Nutrition Assistant")
+st.subheader("AI Health Calculator")
 
-prompt = st.text_area(
-    "Enter your prompt",
-    value="Suggest a healthy breakfast for a 22-year-old male."
+# --------------------------------
+# User Details
+# --------------------------------
+
+age = st.number_input(
+    "Age",
+    min_value=1,
+    max_value=100
 )
 
-if st.button("Ask Gemini"):
-    with st.spinner("Generating response..."):
-        response = ask_gemini(prompt)
+gender = st.selectbox(
+    "Gender",
+    ["Male", "Female"]
+)
 
-    st.success("Response received!")
-    st.write(response)
+weight = st.number_input(
+    "Weight (kg)",
+    min_value=1.0,
+    format="%.1f"
+)
+
+height = st.number_input(
+    "Height (cm)",
+    min_value=1.0,
+    format="%.1f"
+)
+
+activity = st.selectbox(
+    "Activity Level",
+    [
+        "Sedentary",
+        "Lightly Active",
+        "Moderately Active",
+        "Very Active",
+        "Extra Active"
+    ]
+)
+
+goal = st.selectbox(
+    "Goal",
+    [
+        "Weight Loss",
+        "Maintain Weight",
+        "Weight Gain"
+    ]
+)
+
+# --------------------------------
+# New User Preferences
+# --------------------------------
+
+diet = st.selectbox(
+    "Diet Preference",
+    [
+        "Vegetarian",
+        "Non-Vegetarian",
+        "Vegan"
+    ]
+)
+
+cuisine = st.selectbox(
+    "Preferred Cuisine",
+    [
+        "South Indian",
+        "North Indian",
+        "Indian",
+        "Chinese",
+        "Italian"
+    ]
+)
+
+allergy = st.selectbox(
+    "Food Allergy",
+    [
+        "None",
+        "Milk",
+        "Egg",
+        "Nuts",
+        "Seafood"
+    ]
+)
+
+# --------------------------------
+# Generate AI Meal Plan
+# --------------------------------
+
+if st.button("Generate AI Meal Plan"):
+
+    bmi = calculator.calculate_bmi(weight, height)
+
+    bmr = calculator.calculate_bmr(
+        weight,
+        height,
+        age,
+        gender
+    )
+
+    calories = calculator.calculate_daily_calories(
+        bmr,
+        activity
+    )
+
+    st.success(f"✅ BMI : {bmi}")
+    st.info(f"🔥 BMR : {bmr} kcal/day")
+    st.warning(f"🍽 Daily Calories : {calories} kcal/day")
+
+    with st.spinner("🤖 Gemini is generating your personalized meal plan..."):
+
+        meal_plan = generate_meal_plan(
+            age,
+            gender,
+            weight,
+            height,
+            calories,
+            goal,
+            diet,
+            cuisine,
+            allergy
+        )
+
+    st.subheader("🥗 Your Personalized AI Meal Plan")
+
+    st.markdown(meal_plan)
