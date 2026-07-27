@@ -1,24 +1,23 @@
 import streamlit as st
 import utils.calculator as calculator
+from agents.meal_agent import get_meal_plan
 
-# ----------------------------
+# --------------------------------
 # Page Configuration
-# ----------------------------
+# --------------------------------
 st.set_page_config(
     page_title="AI Food & Nutrition Assistant",
     page_icon="🥗",
     layout="wide"
 )
 
-# ----------------------------
-# Title
-# ----------------------------
 st.title("🥗 AI Food & Nutrition Assistant")
 st.subheader("Health Calculator")
 
-# ----------------------------
-# User Inputs
-# ----------------------------
+# --------------------------------
+# User Details
+# --------------------------------
+
 age = st.number_input(
     "Enter your Age",
     min_value=1,
@@ -62,16 +61,38 @@ goal = st.selectbox(
     ]
 )
 
-# ----------------------------
-# Calculate Button
-# ----------------------------
-if st.button("Calculate"):
+# --------------------------------
+# Calculate
+# --------------------------------
+
+if st.button("Generate Health Plan"):
 
     bmi = calculator.calculate_bmi(weight, height)
-    bmr = calculator.calculate_bmr(weight, height, age, gender)
-    calories = calculator.calculate_daily_calories(bmr, activity)
+
+    bmr = calculator.calculate_bmr(
+        weight,
+        height,
+        age,
+        gender
+    )
+
+    calories = calculator.calculate_daily_calories(
+        bmr,
+        activity
+    )
+
+    meal_plan = get_meal_plan(goal)
 
     st.success(f"✅ BMI : {bmi}")
+
     st.info(f"🔥 BMR : {bmr} kcal/day")
+
     st.warning(f"🍽 Daily Calories : {calories} kcal/day")
-    st.write(f"🎯 Goal : {goal}")
+
+    st.subheader("🥗 Recommended Meal Plan")
+
+    for meal, foods in meal_plan.items():
+        st.write(f"### {meal}")
+
+        for food in foods:
+            st.write(f"✅ {food}")
