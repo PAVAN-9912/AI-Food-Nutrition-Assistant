@@ -105,13 +105,33 @@ streamlit run app.py
 
 ## 📷 Screenshots
 
-Add screenshots of:
+### 🏠 Home Page
 
-- Home Page
-- Meal Plan
-- AI Nutrition Chat
-- About Page
-- PDF Report
+![Home Page](screenshots/home.png)
+
+---
+
+### 🧮 Health Calculator
+
+![Health Calculator](screenshots/calculator.png)
+
+---
+
+### 🥗 Personalized Nutrition Plan
+
+![Meal Plan](screenshots/meal_plan.png)
+
+---
+
+### 💬 AI Nutrition Chat
+
+![AI Chat](screenshots/chat.png)
+
+---
+
+### ℹ️ About Page
+
+![About](screenshots/about.png)
 
 ---
 
