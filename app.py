@@ -1,10 +1,11 @@
 import streamlit as st
-import utils.calculator as calculator
-from agents.meal_agent import generate_meal_plan
+from graph.workflow import run_workflow
+from reports.pdf_generator import generate_pdf
 
-# --------------------------------
+# ----------------------------------------------------
 # Page Configuration
-# --------------------------------
+# ----------------------------------------------------
+
 st.set_page_config(
     page_title="AI Food & Nutrition Assistant",
     page_icon="🥗",
@@ -12,128 +13,222 @@ st.set_page_config(
 )
 
 st.title("🥗 AI Food & Nutrition Assistant")
-st.subheader("AI Health Calculator")
+st.caption("Your Personal AI Nutrition & Health Assistant")
 
-# --------------------------------
-# User Details
-# --------------------------------
+st.divider()
 
-age = st.number_input(
-    "Age",
-    min_value=1,
-    max_value=100
-)
+# ----------------------------------------------------
+# User Inputs
+# ----------------------------------------------------
 
-gender = st.selectbox(
-    "Gender",
-    ["Male", "Female"]
-)
+col1, col2 = st.columns(2)
 
-weight = st.number_input(
-    "Weight (kg)",
-    min_value=1.0,
-    format="%.1f"
-)
+with col1:
 
-height = st.number_input(
-    "Height (cm)",
-    min_value=1.0,
-    format="%.1f"
-)
-
-activity = st.selectbox(
-    "Activity Level",
-    [
-        "Sedentary",
-        "Lightly Active",
-        "Moderately Active",
-        "Very Active",
-        "Extra Active"
-    ]
-)
-
-goal = st.selectbox(
-    "Goal",
-    [
-        "Weight Loss",
-        "Maintain Weight",
-        "Weight Gain"
-    ]
-)
-
-# --------------------------------
-# New User Preferences
-# --------------------------------
-
-diet = st.selectbox(
-    "Diet Preference",
-    [
-        "Vegetarian",
-        "Non-Vegetarian",
-        "Vegan"
-    ]
-)
-
-cuisine = st.selectbox(
-    "Preferred Cuisine",
-    [
-        "South Indian",
-        "North Indian",
-        "Indian",
-        "Chinese",
-        "Italian"
-    ]
-)
-
-allergy = st.selectbox(
-    "Food Allergy",
-    [
-        "None",
-        "Milk",
-        "Egg",
-        "Nuts",
-        "Seafood"
-    ]
-)
-
-# --------------------------------
-# Generate AI Meal Plan
-# --------------------------------
-
-if st.button("Generate AI Meal Plan"):
-
-    bmi = calculator.calculate_bmi(weight, height)
-
-    bmr = calculator.calculate_bmr(
-        weight,
-        height,
-        age,
-        gender
+    age = st.number_input(
+        "Age",
+        min_value=1,
+        max_value=100,
+        value=22
     )
 
-    calories = calculator.calculate_daily_calories(
-        bmr,
-        activity
+    gender = st.selectbox(
+        "Gender",
+        ["Male", "Female"]
     )
 
-    st.success(f"✅ BMI : {bmi}")
-    st.info(f"🔥 BMR : {bmr} kcal/day")
-    st.warning(f"🍽 Daily Calories : {calories} kcal/day")
+    weight = st.number_input(
+        "Weight (kg)",
+        min_value=1.0,
+        value=70.0
+    )
 
-    with st.spinner("🤖 Gemini is generating your personalized meal plan..."):
+    height = st.number_input(
+        "Height (cm)",
+        min_value=1.0,
+        value=175.0
+    )
 
-        meal_plan = generate_meal_plan(
-            age,
-            gender,
-            weight,
-            height,
-            calories,
-            goal,
-            diet,
-            cuisine,
-            allergy
-        )
+with col2:
 
-    st.subheader("🥗 Your Personalized AI Meal Plan")
+    activity = st.selectbox(
+        "Activity Level",
+        [
+            "Sedentary",
+            "Lightly Active",
+            "Moderately Active",
+            "Very Active",
+            "Extra Active"
+        ]
+    )
 
-    st.markdown(meal_plan)
+    goal = st.selectbox(
+        "Goal",
+        [
+            "Weight Loss",
+            "Maintain Weight",
+            "Weight Gain"
+        ]
+    )
+
+    diet = st.selectbox(
+        "Diet Preference",
+        [
+            "Vegetarian",
+            "Non-Vegetarian",
+            "Vegan"
+        ]
+    )
+
+    cuisine = st.selectbox(
+        "Preferred Cuisine",
+        [
+            "South Indian",
+            "North Indian",
+            "Indian",
+            "Chinese",
+            "Italian"
+        ]
+    )
+
+    allergy = st.selectbox(
+        "Food Allergy",
+        [
+            "None",
+            "Milk",
+            "Egg",
+            "Nuts",
+            "Seafood"
+        ]
+    )
+
+st.divider()
+
+# ----------------------------------------------------
+# Generate Nutrition Plan
+# ----------------------------------------------------
+
+if st.button("🚀 Generate Complete Nutrition Plan", use_container_width=True):
+
+    state = {
+        "age": age,
+        "gender": gender,
+        "weight": weight,
+        "height": height,
+        "activity": activity,
+        "goal": goal,
+        "diet": diet,
+        "cuisine": cuisine,
+        "allergy": allergy,
+
+        "bmi": 0,
+        "bmr": 0,
+        "calories": 0,
+
+        "meal_plan": "",
+        "recipes": "",
+        "grocery_list": "",
+        "final_report": ""
+    }
+
+    progress = st.progress(0)
+
+    progress.progress(10, text="📊 Health Agent...")
+
+    result = run_workflow(state)
+
+    progress.progress(100, text="✅ AI Workflow Completed!")
+
+    st.session_state["result"] = result
+    st.session_state["goal"] = goal
+    st.session_state["diet"] = diet
+    st.session_state["cuisine"] = cuisine
+    st.session_state["allergy"] = allergy
+
+# ----------------------------------------------------
+# Display Results
+# ----------------------------------------------------
+
+if "result" in st.session_state:
+
+    result = st.session_state["result"]
+
+    st.success("🎉 Nutrition Plan Generated Successfully!")
+
+    st.divider()
+
+    c1, c2, c3 = st.columns(3)
+
+    with c1:
+        st.metric("BMI", result["bmi"])
+
+    with c2:
+        st.metric("BMR", f"{result['bmr']} kcal/day")
+
+    with c3:
+        st.metric("Daily Calories", f"{result['calories']} kcal/day")
+
+    st.divider()
+
+    tab1, tab2, tab3, tab4 = st.tabs(
+        [
+            "🥗 Meal Plan",
+            "🍳 Recipes",
+            "🛒 Grocery List",
+            "🧠 Reflection"
+        ]
+    )
+
+    with tab1:
+        st.markdown(result["meal_plan"])
+
+    with tab2:
+        st.markdown(result["recipes"])
+
+    with tab3:
+        st.markdown(result["grocery_list"])
+
+    with tab4:
+        st.markdown(result["final_report"])
+
+    st.divider()
+
+    st.info(
+        f"""
+### 📋 Current Preferences
+
+🎯 Goal: **{st.session_state['goal']}**
+
+🥗 Diet: **{st.session_state['diet']}**
+
+🍛 Cuisine: **{st.session_state['cuisine']}**
+
+⚠️ Allergy: **{st.session_state['allergy']}**
+"""
+    )
+
+    # ----------------------------------------------------
+    # Download PDF
+    # ----------------------------------------------------
+
+    st.divider()
+
+    st.subheader("📄 Export Nutrition Report")
+
+    try:
+
+        pdf_file = generate_pdf(result)
+
+        with open(pdf_file, "rb") as file:
+
+            st.download_button(
+                label="📄 Download Nutrition Report",
+                data=file.read(),
+                file_name="Nutrition_Report.pdf",
+                mime="application/pdf",
+                use_container_width=True
+            )
+
+    except Exception as e:
+
+        st.error(f"PDF Generation Error: {e}")
