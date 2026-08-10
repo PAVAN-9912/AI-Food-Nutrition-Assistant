@@ -1,7 +1,4 @@
 # 🥗 AI Food & Nutrition Assistant
-
-An AI-powered multi-agent nutrition assistant that generates personalized meal plans, recipes, grocery lists, and health recommendations using Google Gemini AI.
-
 ---
 
 ## 📌 Project Overview
@@ -11,6 +8,12 @@ The AI Food & Nutrition Assistant helps users maintain a healthy lifestyle by ge
 The application uses multiple AI agents to calculate health metrics, create meal plans, generate recipes, prepare grocery lists, provide nutrition advice, and export reports as PDF.
 
 ---
+## 🚀 Live Demo
+
+🌐 **[Open AI Food & Nutrition Assistant](https://ai-food-nutrition-assistant-p9q985psy5odvsnzfhdbfj.streamlit.app/)**
+
+---
+
 
 ## ✨ Features
 
